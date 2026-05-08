@@ -147,6 +147,28 @@ class DbtAdminAPIClient:
         )
         return self.resolve_environments(raw)
 
+    async def list_environments(
+        self, account_id: int, project_id: int
+    ) -> list[dict[str, Any]]:
+        """List all active environments for a project."""
+        result = await self._make_request(
+            "GET",
+            f"/api/v3/accounts/{account_id}/projects/{project_id}/environments/",
+            params={"state": 1},
+        )
+        data = result.get("data", [])
+        return [
+            {
+                "id": env.get("id"),
+                "name": env.get("name"),
+                "type": env.get("type"),
+                "deployment_type": env.get("deployment_type"),
+                "credentials_id": env.get("credentials_id"),
+                "dbt_version": env.get("dbt_version"),
+            }
+            for env in data
+        ]
+
     @cache
     async def list_jobs(self, account_id: int, **params: Any) -> list[dict[str, Any]]:
         """List jobs for an account."""

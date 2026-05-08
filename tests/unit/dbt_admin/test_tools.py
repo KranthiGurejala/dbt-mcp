@@ -12,6 +12,7 @@ from dbt_mcp.dbt_admin.tools import (
     get_job_details,
     get_job_run_details,
     get_job_run_error,
+    list_environments,
     list_job_run_artifacts,
     list_jobs,
     list_jobs_runs,
@@ -22,7 +23,7 @@ from dbt_mcp.dbt_admin.tools import (
 from dbt_mcp.mcp.server import register_multi_project_dbt_mcp
 from tests.mocks.config import mock_config
 
-NUM_ADMIN_TOOLS = 10
+NUM_ADMIN_TOOLS = 11
 
 
 @pytest.fixture
@@ -95,6 +96,27 @@ def mock_admin_client():
         return_value=["manifest.json", "catalog.json"]
     )
     client.get_job_run_artifact = AsyncMock(return_value={"nodes": {}})
+
+    client.list_environments = AsyncMock(
+        return_value=[
+            {
+                "id": 1,
+                "name": "Production",
+                "type": "deployment",
+                "deployment_type": "production",
+                "credentials_id": 10,
+                "dbt_version": "1.7.0",
+            },
+            {
+                "id": 2,
+                "name": "Development",
+                "type": "development",
+                "deployment_type": None,
+                "credentials_id": 11,
+                "dbt_version": "1.7.0",
+            },
+        ]
+    )
 
     return client
 
@@ -218,6 +240,16 @@ async def test_list_job_run_artifacts_tool(admin_context):
     admin_context.admin_client.list_job_run_artifacts.assert_called_once_with(
         12345, 100
     )
+
+
+async def test_list_environments_tool(admin_context):
+    result = await list_environments.fn(admin_context, project_id=99)
+
+    assert isinstance(result, list)
+    assert len(result) == 2
+    assert result[0]["name"] == "Production"
+    assert result[1]["name"] == "Development"
+    admin_context.admin_client.list_environments.assert_called_once_with(12345, 99)
 
 
 async def test_tools_handle_exceptions():
@@ -363,6 +395,7 @@ def test_admin_tools_list_contains_all_tools():
     """Test that ADMIN_TOOLS contains all expected tools."""
     expected_tool_names = {
         "list_projects",
+        "list_environments",
         "list_jobs",
         "get_job_details",
         "trigger_job_run",

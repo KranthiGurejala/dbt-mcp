@@ -7,6 +7,7 @@ PAGINATION_OFFSET = "Number of results to skip for pagination"
 
 JOB_DEFINITION_ID = "The dbt job definition ID"
 JOB_RUN_ID = "The dbt job run ID"
+PROJECT_ID = "The dbt Cloud project ID"
 
 # --- list_jobs_runs ---
 

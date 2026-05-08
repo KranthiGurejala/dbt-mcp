@@ -678,6 +678,63 @@ async def test_list_projects(client):
     )
 
 
+async def test_list_environments(client):
+    mock_response = MagicMock()
+    mock_response.json.return_value = {
+        "data": [
+            {
+                "id": 10,
+                "name": "Production",
+                "type": "deployment",
+                "deployment_type": "production",
+                "credentials_id": 100,
+                "dbt_version": "1.7.0",
+            },
+            {
+                "id": 11,
+                "name": "Development",
+                "type": "development",
+                "deployment_type": None,
+                "credentials_id": 101,
+                "dbt_version": "1.7.0",
+            },
+        ]
+    }
+    mock_response.raise_for_status.return_value = None
+
+    mock_client = create_mock_httpx_client(mock_response)
+
+    with patch("httpx.AsyncClient", return_value=mock_client):
+        result = await client.list_environments(12345, 99)
+
+    assert len(result) == 2
+    assert result[0] == {
+        "id": 10,
+        "name": "Production",
+        "type": "deployment",
+        "deployment_type": "production",
+        "credentials_id": 100,
+        "dbt_version": "1.7.0",
+    }
+    assert result[1] == {
+        "id": 11,
+        "name": "Development",
+        "type": "development",
+        "deployment_type": None,
+        "credentials_id": 101,
+        "dbt_version": "1.7.0",
+    }
+
+    headers = await client.get_headers()
+    mock_client.request.assert_called_once_with(
+        "GET",
+        "https://cloud.getdbt.com/api/v3/accounts/12345/projects/99/environments/",
+        headers=headers,
+        follow_redirects=True,
+        params={"state": 1},
+    )
+
+
 async def test_get_account(client):
     mock_response = MagicMock()
     mock_response.json.return_value = {

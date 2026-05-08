@@ -20,6 +20,7 @@ from dbt_mcp.dbt_admin.param_descriptions import (
     JOB_RUN_STATUS,
     PAGINATION_LIMIT,
     PAGINATION_OFFSET,
+    PROJECT_ID,
     TRIGGER_CAUSE,
     TRIGGER_GIT_BRANCH,
     TRIGGER_GIT_SHA,
@@ -58,6 +59,24 @@ async def list_projects(context: AdminToolContext) -> list[dict[str, Any]]:
     """List active projects in the account."""
     admin_api_config = await context.admin_api_config_provider.get_config()
     return await context.admin_client.list_projects(admin_api_config.account_id)
+
+
+@dbt_mcp_tool(
+    description=get_prompt("admin_api/list_environments"),
+    title="List Environments",
+    read_only_hint=True,
+    destructive_hint=False,
+    idempotent_hint=True,
+)
+async def list_environments(
+    context: AdminToolContext,
+    project_id: Annotated[int, Field(description=PROJECT_ID)],
+) -> list[dict[str, Any]]:
+    """List all active environments for a project."""
+    admin_api_config = await context.admin_api_config_provider.get_config()
+    return await context.admin_client.list_environments(
+        admin_api_config.account_id, project_id
+    )
 
 
 @dbt_mcp_tool(
@@ -299,6 +318,7 @@ async def get_job_run_error(
 
 ADMIN_TOOLS = [
     list_projects,
+    list_environments,
     list_jobs,
     get_job_details,
     trigger_job_run,

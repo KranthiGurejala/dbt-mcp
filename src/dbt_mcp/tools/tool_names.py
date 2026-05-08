@@ -60,6 +60,7 @@ class ToolName(Enum):
     GET_JOB_RUN_DETAILS = "get_job_run_details"
     CANCEL_JOB_RUN = "cancel_job_run"
     RETRY_JOB_RUN = "retry_job_run"
+    LIST_ENVIRONMENTS = "list_environments"
     LIST_JOB_RUN_ARTIFACTS = "list_job_run_artifacts"
     GET_JOB_RUN_ERROR = "get_job_run_error"
 
